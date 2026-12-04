@@ -7,7 +7,7 @@ export default function Login() {
     useEffect(() => {
         if (token) {
             const base64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
-            const payload = JSON.parse(atob(base>64));
+            const payload = JSON.parse(atob(base64));
             fetch("http://localhost:3000/api/users/" + payload.sub, {
                 headers: {
                     "authorization": "Bearer " + token
