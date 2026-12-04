@@ -83,7 +83,7 @@ router.patch('/:id', checkAuth, (req, res, next) => {
     }
 });
 
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', checkAuth, checkRole('admin'), async (req, res) => {
     const nbDeleted = await User.destroy({
         where: { id: req.params.id }
     });
