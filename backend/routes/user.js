@@ -55,9 +55,18 @@ router.get('/:id', checkAuth, (req, res, next) => {
     res.sendStatus(404);
 });
 
-router.patch('/:id', async (req, res) => {
+router.patch('/:id', checkAuth, (req, res, next) => {
+    if (req.user.role !== 'admin' && Number(req.params.id) !== req.user.id) {
+        return res.sendStatus(403);
+    }
+    next();
+}, async (req, res) => {
     try {
-        const [nbUpdated, [user]] = await User.update(req.body, {
+        const body = {...req.body};
+        if (req.user.role !== 'admin') {
+            delete body.role;
+        }
+        const [nbUpdated, [user]] = await User.update(body, {
             where: { id: req.params.id },
             returning: true,
             individualHooks: true
