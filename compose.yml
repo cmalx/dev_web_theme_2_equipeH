@@ -1,17 +1,11 @@
 services:
-  scripts:
-    image: node:alpine
-    volumes:
-      - ./scripts:/app
-    working_dir: /app
-    command: ["node", "server.js"]
-
   backend:
     image: node:alpine
     volumes:
       - ./backend:/app
+      - /app/node_modules
     working_dir: /app
-    command: ["npm", "run", "dev"]
+    command: ["sh", "-c", "npm install && npm run dev"]
     ports:
       - 3000:3000
     environment:
@@ -24,8 +18,9 @@ services:
     image: node:alpine
     volumes:
       - ./frontend:/app
+      - /app/node_modules
     working_dir: /app
-    command: ["npm", "run", "dev"]
+    command: ["sh", "-c", "npm install && npm run dev"]
     ports:
       - 5173:5173
     
