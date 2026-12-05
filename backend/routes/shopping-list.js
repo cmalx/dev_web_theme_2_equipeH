@@ -23,4 +23,26 @@ router.get("/", checkAuth, async (req, res) => {
   }
 });
 
+// Créer une nouvelle liste de courses
+router.post("/", checkAuth, async (req, res) => {
+  try {
+    const { name, description, isShared } = req.body;
+
+    if (!name) {
+      return res.status(400).json({ message: "Le nom est obligatoire" });
+    }
+
+    const list = await ShoppingList.create({
+      name,
+      description: description || null,
+      isShared: Boolean(isShared),
+      UserId: req.user.id,
+    });
+
+    res.status(201).json(list);
+  } catch (error) {
+    res.status(500).json({ message: "Erreur serveur" });
+  }
+});
+
 export default router;
