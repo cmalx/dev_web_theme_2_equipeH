@@ -13,6 +13,9 @@ ShoppingListItem.init(
       type: DataTypes.FLOAT,
       allowNull: false,
       defaultValue: 1,
+      validate: {
+        min: 0.1,
+      },
     },
     unit: {
       type: DataTypes.STRING,
