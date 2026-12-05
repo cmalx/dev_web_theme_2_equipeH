@@ -4,6 +4,8 @@ import viteLogo from '/vite.svg'
 import './App.css'
 import MyButton from './components/button'
 import Login from './views/login'
+import ShoppingLists from './views/ShoppingLists'
+import Admin from './views/Admin'
 
 function App() {
   const [count, setCount] = useState(0)
@@ -43,10 +45,10 @@ function App() {
       />
 
       <Login />
+      <ShoppingLists />
+      <Admin />
     </>
   )
-
-  
 }
 
 export default App
