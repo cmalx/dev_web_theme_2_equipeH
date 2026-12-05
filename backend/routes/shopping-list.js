@@ -91,4 +91,98 @@ router.delete("/:id", checkAuth, async (req, res) => {
   }
 });
 
+// Ajouter un article à une liste
+router.post("/:id/items", checkAuth, async (req, res) => {
+  try {
+    const list = await ShoppingList.findByPk(req.params.id);
+
+    if (!list) {
+      return res.sendStatus(404);
+    }
+
+    if (list.UserId !== req.user.id) {
+      return res.sendStatus(403);
+    }
+
+    const { name, quantity, unit } = req.body;
+    if (!name) {
+      return res.status(400).json({ message: "Le nom de l'article est obligatoire" });
+    }
+
+    const item = await ShoppingListItem.create({
+      name,
+      quantity: quantity || 1,
+      unit: unit || null,
+      ShoppingListId: list.id,
+    });
+
+    res.status(201).json(item);
+  } catch (error) {
+    res.status(500).json({ message: "Erreur serveur" });
+  }
+});
+
+// Modifier un article (quantité, nom ou cocher/décocher)
+router.put("/:id/items/:itemId", checkAuth, async (req, res) => {
+  try {
+    const list = await ShoppingList.findByPk(req.params.id);
+
+    if (!list) {
+      return res.sendStatus(404);
+    }
+
+    if (list.UserId !== req.user.id) {
+      return res.sendStatus(403);
+    }
+
+    const item = await ShoppingListItem.findOne({
+      where: { id: req.params.itemId, ShoppingListId: list.id },
+    });
+
+    if (!item) {
+      return res.sendStatus(404);
+    }
+
+    const { name, quantity, unit, checked } = req.body;
+    await item.update({
+      name: name ?? item.name,
+      quantity: quantity ?? item.quantity,
+      unit: unit ?? item.unit,
+      checked: checked !== undefined ? Boolean(checked) : item.checked,
+    });
+
+    res.json(item);
+  } catch (error) {
+    res.status(500).json({ message: "Erreur serveur" });
+  }
+});
+
+// Supprimer un article d'une liste
+router.delete("/:id/items/:itemId", checkAuth, async (req, res) => {
+  try {
+    const list = await ShoppingList.findByPk(req.params.id);
+
+    if (!list) {
+      return res.sendStatus(404);
+    }
+
+    if (list.UserId !== req.user.id) {
+      return res.sendStatus(403);
+    }
+
+    const item = await ShoppingListItem.findOne({
+      where: { id: req.params.itemId, ShoppingListId: list.id },
+    });
+
+    if (!item) {
+      return res.sendStatus(404);
+    }
+
+    await item.destroy();
+    res.sendStatus(204);
+  } catch (error) {
+    res.status(500).json({ message: "Erreur serveur" });
+  }
+});
+
 export default router;
