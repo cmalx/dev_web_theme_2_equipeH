@@ -1,5 +1,6 @@
 import { Model, DataTypes } from "sequelize";
 import connection from "./db.js";
+import ShoppingList from "./shopping-list.js";
 
 class ShoppingListItem extends Model {}
 
@@ -31,5 +32,8 @@ ShoppingListItem.init(
     sequelize: connection,
   }
 );
+
+ShoppingListItem.belongsTo(ShoppingList);
+ShoppingList.hasMany(ShoppingListItem, { onDelete: "CASCADE" });
 
 export default ShoppingListItem;
