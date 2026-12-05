@@ -45,4 +45,50 @@ router.post("/", checkAuth, async (req, res) => {
   }
 });
 
+// Modifier une liste de courses
+router.put("/:id", checkAuth, async (req, res) => {
+  try {
+    const list = await ShoppingList.findByPk(req.params.id);
+
+    if (!list) {
+      return res.sendStatus(404);
+    }
+
+    if (list.UserId !== req.user.id) {
+      return res.sendStatus(403);
+    }
+
+    const { name, description, isShared } = req.body;
+    await list.update({
+      name: name ?? list.name,
+      description: description ?? list.description,
+      isShared: isShared !== undefined ? Boolean(isShared) : list.isShared,
+    });
+
+    res.json(list);
+  } catch (error) {
+    res.status(500).json({ message: "Erreur serveur" });
+  }
+});
+
+// Supprimer une liste de courses
+router.delete("/:id", checkAuth, async (req, res) => {
+  try {
+    const list = await ShoppingList.findByPk(req.params.id);
+
+    if (!list) {
+      return res.sendStatus(404);
+    }
+
+    if (list.UserId !== req.user.id) {
+      return res.sendStatus(403);
+    }
+
+    await list.destroy();
+    res.sendStatus(204);
+  } catch (error) {
+    res.status(500).json({ message: "Erreur serveur" });
+  }
+});
+
 export default router;
