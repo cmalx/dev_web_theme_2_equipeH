@@ -1,5 +1,6 @@
 import express from 'express';
 import apiRouter from "./routes/api.js";
+import shoppingListRouter from "./routes/shopping-list.js";
 import connection from "./models/db.js";
 import cors from "cors";
 
@@ -62,6 +63,7 @@ app.get('/articles/:id', (req, res) => {
 });
 
 app.use("/api", apiRouter);
+app.use("/shopping-lists", shoppingListRouter);
 
 app.listen(3000,
     () => console.log("Server listening on port 3000")
