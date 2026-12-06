@@ -1,6 +1,7 @@
 import { AuthProvider, useAuth } from './views/AuthContext'
 import Login from './views/login'
 import ShoppingLists from './views/ShoppingLists'
+import Recipes from './views/recipes'
 import Admin from './views/Admin'
 import './App.css'
 
@@ -20,6 +21,7 @@ function AppContent() {
         </button>
       </div>
 
+      <Recipes />
       <ShoppingLists />
 
       {/* Le composant Admin n'est chargé QUE si l'utilisateur est admin */}
