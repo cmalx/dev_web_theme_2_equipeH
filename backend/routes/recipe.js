@@ -8,6 +8,10 @@ import checkAuth from '../middlewares/check-auth.js';
 
 const router = new Router();
 
+const isBooleanInput = (value) =>
+    typeof value === "boolean" || value === "true" || value === "false";
+const parseBoolean = (value) => value === true || value === "true";
+
 router.get('/', checkAuth, async (req, res) => {
     try {
         const whereClause = req.user.role === "admin"
@@ -36,11 +40,14 @@ router.post("/", checkAuth, async (req, res) => {
         if (!title) {
             return res.status(400).json({ message: "Le titre est requis." });
         }
+        if (isPublic !== undefined && !isBooleanInput(isPublic)) {
+            return res.status(400).json({ message: "Le champ isPublic doit être un booléen." });
+        }
 
         const recipe = await Recipe.create({
             title,
             description: description || null,
-            isPublic: Boolean(isPublic),
+            isPublic: parseBoolean(isPublic),
             UserId: req.user.id
         });
 
@@ -73,6 +80,10 @@ router.put("/:id", checkAuth, async (req, res) => {
         return res.status(400).json({ message: "Le titre ne peut pas être vide." });
     }
 
+    if (isPublic !== undefined && !isBooleanInput(isPublic)) {
+        return res.status(400).json({ message: "Le champ isPublic doit être un booléen." });
+    }
+
     if (ingredients !== undefined && !Array.isArray(ingredients)) {
         return res.status(400).json({ message: "Les ingrédients doivent être une liste." });
     }
@@ -91,7 +102,7 @@ router.put("/:id", checkAuth, async (req, res) => {
                 ...(title !== undefined && { title: title.trim() }),
                 ...(description !== undefined && { description: description || null }),
                 ...(isPublic !== undefined && {
-                    isPublic: isPublic === true || isPublic === "true",
+                    isPublic: parseBoolean(isPublic),
                 }),
             }, { transaction });
 
