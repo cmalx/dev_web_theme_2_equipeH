@@ -13,3 +13,5 @@ Pour lancer le projet :
 Les comptes de test sont :
 Admin, admin@test.com password
 User, user@test.com password
+
+cmalx est Côme ALEXANDRE
