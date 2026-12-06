@@ -12,7 +12,7 @@ router.get('/', checkAuth, async (req, res) => {
     try {
         const whereClause = req.user.role === "admin"
             ? {}
-            : { [Op.or]: [{ userId: req.user.id }, { isPublic: true }] };
+            : { [Op.or]: [{ UserId: req.user.id }, { isPublic: true }] };
         
         const recipes = await Recipe.findAll({
             where: whereClause,

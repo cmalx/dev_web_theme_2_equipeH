@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import DataTable from "../components/DataTable";
 import RecipeDetail from "./recipe-detail";
 
-const API_URL = "http://localhost:3000/recipes";
+const API_URL = "http://localhost:3000/api/recipes";
 
 function Recipes() {
   const [recipes, setRecipes] = useState([]);
@@ -119,6 +119,7 @@ function Recipes() {
                 placeholder="Description (facultatif)"
                 value={description}
                 onChange={(event) => setDescription(event.target.value)}
+                style={{ resize: "none" }}
               />
             </div>
             <div style={{ marginBottom: "10px" }}>
@@ -126,6 +127,7 @@ function Recipes() {
                 placeholder="Un ingrédient par ligne"
                 value={ingredients}
                 onChange={(event) => setIngredients(event.target.value)}
+                style={{ resize: "none" }}
               />
             </div>
             <label>
