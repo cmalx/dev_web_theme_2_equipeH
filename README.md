@@ -15,3 +15,5 @@ Admin, admin@test.com password
 User, user@test.com password
 
 cmalx est Côme ALEXANDRE
+Anko-uu est Vic BAILLEUL
+
