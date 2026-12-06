@@ -11,6 +11,7 @@ function Admin() {
   const [emailDraft, setEmailDraft] = useState("");
   const [updatingUserId, setUpdatingUserId] = useState(null);
   const [error, setError] = useState("");
+  const [recipes, setRecipes] = useState([]); // New state for recipes
 
   const token = localStorage.getItem("token");
 
@@ -33,6 +34,7 @@ function Admin() {
       const data = await response.json();
       setUsers(data.users || []);
       setShoppingLists(data.shoppingLists || []);
+      setRecipes(data.recipes || []);
     } catch (err) {
       setError(err.message);
     }
@@ -49,7 +51,9 @@ function Admin() {
     const endpoint =
       itemToDelete.type === "user"
         ? `${API_URL}/users/${itemToDelete.id}`
-        : `${API_URL}/shopping-lists/${itemToDelete.id}`;
+        : itemToDelete.type === "list"
+        ? `${API_URL}/shopping-lists/${itemToDelete.id}`
+        : `${API_URL}/recipes/${itemToDelete.id}`;
 
     try {
       const response = await fetch(endpoint, {
@@ -227,6 +231,47 @@ function Admin() {
                     type: "list",
                     id: list.id,
                     label: list.name,
+                  })
+                }
+                style={{
+                  backgroundColor: "#d9534f",
+                  color: "#fff",
+                  border: "none",
+                  padding: "6px 12px",
+                  borderRadius: "4px",
+                  cursor: "pointer",
+                }}
+              >
+                Supprimer
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section style={{ marginTop: "30px" }}>
+        <h2>Toutes les recettes ({recipes.length})</h2>
+        <ul style={{ listStyle: "none", padding: 0 }}>
+          {recipes.map((recipe) => (
+            <li
+              key={recipe.id}
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                borderBottom: "1px solid #ddd",
+                padding: "10px 0",
+              }}
+            >
+              <span>
+                <strong>{recipe.title}</strong> (par {recipe.User?.email || "Inconnu"})
+              </span>
+              <button
+                onClick={() =>
+                  setItemToDelete({
+                    type: "recipe",
+                    id: recipe.id,
+                    label: recipe.title,
                   })
                 }
                 style={{

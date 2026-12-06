@@ -2,6 +2,8 @@ import { Router } from "express";
 import User from "../models/user.js";
 import ShoppingList from "../models/shopping-list.js";
 import ShoppingListItem from "../models/shopping-list-item.js";
+import Recipe from "../models/recipe.js";
+import RecipeIngredient from "../models/recipe-ingredient.js";
 import checkAuth from "../middlewares/check-auth.js";
 import checkRole from "../middlewares/check-role.js";
 
@@ -22,9 +24,17 @@ router.get("/overview", checkAuth, checkRole("admin"), async (req, res) => {
       order: [["createdAt", "DESC"]],
     });
 
+    const recipes = await Recipe.findAll({
+      include: [
+        { model: User, attributes: ["id", "email", "role"] }
+      ],
+      order: [["createdAt", "DESC"]],
+    })
+
     res.json({
       users,
       shoppingLists,
+      recipes
     });
   } catch (error) {
     res.status(500).json({ message: "Erreur serveur" });
@@ -101,6 +111,24 @@ router.delete("/users/:id", checkAuth, checkRole("admin"), async (req, res) => {
     }
 
     await user.destroy();
+    res.sendStatus(204);
+  } catch (error) {
+    res.status(500).json({ message: "Erreur serveur" });
+  }
+});
+
+router.delete("/recipes/:id", checkAuth, checkRole("admin"), async (req, res) => {
+  try {
+    const recipe = await Recipe.findByPk(req.params.id);
+
+    if (!recipe) {
+      return res.status(404).json({ message: "Recette introuvable" });
+    }
+
+    await RecipeIngredient.destroy({ where: { RecipeId: recipe.id } });
+    
+    await recipe.destroy();
+    
     res.sendStatus(204);
   } catch (error) {
     res.status(500).json({ message: "Erreur serveur" });
