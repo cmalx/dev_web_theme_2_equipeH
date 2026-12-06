@@ -7,6 +7,9 @@ function Admin() {
   const [users, setUsers] = useState([]);
   const [shoppingLists, setShoppingLists] = useState([]);
   const [itemToDelete, setItemToDelete] = useState(null); // { type: "user" | "list", id, label }
+  const [editingUserId, setEditingUserId] = useState(null);
+  const [emailDraft, setEmailDraft] = useState("");
+  const [updatingUserId, setUpdatingUserId] = useState(null);
   const [error, setError] = useState("");
 
   const token = localStorage.getItem("token");
@@ -69,6 +72,37 @@ function Admin() {
     }
   };
 
+  const handleUpdateUser = async (userId, updates) => {
+    setError("");
+    setUpdatingUserId(userId);
+
+    try {
+      const response = await fetch(`${API_URL}/users/${userId}`, {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(updates),
+      });
+
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.message || "Erreur lors de la mise à jour de l'utilisateur");
+      }
+
+      const updatedUser = await response.json();
+      setUsers((currentUsers) =>
+        currentUsers.map((user) => (user.id === updatedUser.id ? updatedUser : user))
+      );
+      setEditingUserId(null);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setUpdatingUserId(null);
+    }
+  };
+
   return (
     <div style={{ padding: "20px", maxWidth: "900px", margin: "0 auto" }}>
       <h1>Administration</h1>
@@ -89,28 +123,81 @@ function Admin() {
                 padding: "10px 0",
               }}
             >
-              <span>
-                {user.email} — <strong>{user.role}</strong>
-              </span>
-              <button
-                onClick={() =>
-                  setItemToDelete({
-                    type: "user",
-                    id: user.id,
-                    label: user.email,
-                  })
-                }
-                style={{
-                  backgroundColor: "#d9534f",
-                  color: "#fff",
-                  border: "none",
-                  padding: "6px 12px",
-                  borderRadius: "4px",
-                  cursor: "pointer",
-                }}
-              >
-                Supprimer
-              </button>
+              <div>
+                {editingUserId === user.id ? (
+                  <form
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      handleUpdateUser(user.id, { email: emailDraft });
+                    }}
+                  >
+                    <input
+                      type="email"
+                      value={emailDraft}
+                      onChange={(event) => setEmailDraft(event.target.value)}
+                      required
+                      aria-label={`Nouvel email pour ${user.email}`}
+                    />
+                    <button type="submit" disabled={updatingUserId === user.id}>
+                      Enregistrer
+                    </button>
+                    <button type="button" onClick={() => setEditingUserId(null)}>
+                      Annuler
+                    </button>
+                  </form>
+                ) : (
+                  <span>
+                    {user.email} — <strong>{user.role}</strong>
+                  </span>
+                )}
+              </div>
+              <div style={{ display: "flex", gap: "8px" }}>
+                {editingUserId !== user.id && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEmailDraft(user.email);
+                        setEditingUserId(user.id);
+                      }}
+                    >
+                      Modifier
+                    </button>
+                    <button
+                      type="button"
+                      disabled={updatingUserId === user.id}
+                      onClick={() =>
+                        handleUpdateUser(user.id, {
+                          role: user.role === "admin" ? "user" : "admin",
+                        })
+                      }
+                    >
+                      {user.role === "admin" ? "Rétrograder" : "Promouvoir admin"}
+                    </button>
+                  </>
+                )}
+                <button
+                  type="button"
+                  disabled={updatingUserId === user.id}
+                  onClick={() =>
+                    setItemToDelete({
+                      type: "user",
+                      id: user.id,
+                      label: user.email,
+                    })
+                  }
+                  style={{
+                    backgroundColor: "#d9534f",
+                    color: "#fff",
+                    border: "none",
+                    padding: "6px 12px",
+                    borderRadius: "4px",
+                    cursor: "pointer",
+                  }}
+                >
+                  Supprimer
+                </button>
+              </div>
             </li>
           ))}
         </ul>

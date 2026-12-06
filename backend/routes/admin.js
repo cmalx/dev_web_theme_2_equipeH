@@ -47,7 +47,47 @@ router.delete("/shopping-lists/:id", checkAuth, checkRole("admin"), async (req, 
   }
 });
 
-// Supprimer un utilisateur (admin)
+router.patch("/users/:id", checkAuth, checkRole("admin"), async (req, res) => {
+  const updates = req.body;
+  const allowedFields = ["email", "role"];
+
+  if (
+    !updates ||
+    typeof updates !== "object" ||
+    Array.isArray(updates) ||
+    Object.keys(updates).length === 0 ||
+    Object.keys(updates).some((field) => !allowedFields.includes(field))
+  ) {
+    return res.status(400).json({ message: "Seuls l'email et le rôle peuvent être modifiés" });
+  }
+
+  try {
+    const user = await User.findByPk(req.params.id);
+
+    if (!user) {
+      return res.status(404).json({ message: "Utilisateur introuvable" });
+    }
+
+    if (Object.hasOwn(updates, "email")) user.email = updates.email;
+    if (Object.hasOwn(updates, "role")) user.role = updates.role;
+
+    await user.save();
+
+    const safeUser = user.toJSON();
+    delete safeUser.password;
+    res.json(safeUser);
+  } catch (error) {
+    if (error.name === "SequelizeValidationError") {
+      return res.status(422).json({ message: "Email ou rôle invalide" });
+    }
+    if (error.name === "SequelizeUniqueConstraintError") {
+      return res.status(409).json({ message: "Cette adresse email est déjà utilisée" });
+    }
+    res.status(500).json({ message: "Erreur serveur" });
+  }
+});
+
+
 router.delete("/users/:id", checkAuth, checkRole("admin"), async (req, res) => {
   try {
     if (Number(req.params.id) === req.user.id) {
