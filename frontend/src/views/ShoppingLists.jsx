@@ -49,6 +49,10 @@ function ShoppingLists() {
 
       if (!response.ok) throw new Error("Impossible de créer la liste");
 
+      const newList = await response.json();
+
+      setLists((prev) => [{ ...newList, ShoppingListItems: [] }, ...prev]);
+
       setName("");
       setDescription("");
       setIsShared(false);
