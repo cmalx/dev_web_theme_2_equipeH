@@ -1,60 +1,28 @@
-import { useEffect, useState } from "react"
+import { useAuth } from './AuthContext';
 
 export default function Login() {
-    const [user, setUser] = useState();
-    const [token, setToken] = useState(localStorage.getItem('token'));
-
-    useEffect(() => {
-        if (token) {
-            const base64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
-            const payload = JSON.parse(atob(base64));
-            fetch("http://localhost:3000/api/users/" + payload.sub, {
-                headers: {
-                    "authorization": "Bearer " + token
-                }
-            })
-                .then((response) => response.json())
-                .then((data) => {
-                    setUser(data)
-                    localStorage.setItem('token', token);
-                });
-        } else {
-            setUser(null);
-            localStorage.removeItem('token');
-        }
-    }, [token]);
+    const { login } = useAuth();
 
     function handleLogin(formEvent) {
         formEvent.preventDefault();
         const formdata = new FormData(formEvent.currentTarget);
-        fetch("http://localhost:3000/api/security/login", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                email: formdata.get('email'),
-                password: formdata.get('password')
-            })
-        })
-            .then((response) => {
-                if (!response.ok)  throw new Error("Identifiants invalides");
-                return response.json();
-            })
-            .then(data => {
-                if (data.token) setToken(data.token);
-            })
-            .catch((error) => console.error(error.message))
-    }
 
-    return <>
-        {!user && <form onSubmit={handleLogin}>
-            <input name="email" />
-            <input name="password" type="password" />
-            <input type="submit" value="Se connecter" />
-        </form>}
-        {user && <p>User connected: {JSON.stringify(user)}
-            <button onClick={() => setToken(null)}>logout</button>
-        </p>}
-    </>
+        login(formdata.get('email'), formdata.get('password'))
+            .catch(err => alert("Erreur : " + err.message));
+    }
+    
+    return (
+        <form onSubmit={handleLogin} style={{ textAlign: 'center', marginTop: '50px' }}>
+            <h2>Connexion</h2>
+            <div>
+                <input name="email" placeholder="Email" required />
+            </div>
+            <div>
+                <input name="password" type="password" placeholder="Mot de passe" required />
+            </div>
+            <button type="submit" style={{ marginTop: '10px' }}>
+                Se connecter
+            </button>
+        </form>
+    )
 }

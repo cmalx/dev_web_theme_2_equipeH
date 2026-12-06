@@ -8,7 +8,7 @@ import checkRole from "../middlewares/check-role.js";
 const router = new Router();
 
 // Récupérer toutes les listes et les utilisateurs (réservé aux admins)
-router.get("/overview", checkAuth, checkRole("ADMIN", "admin"), async (req, res) => {
+router.get("/overview", checkAuth, checkRole("admin"), async (req, res) => {
   try {
     const users = await User.findAll({
       attributes: { exclude: ["password"] },
@@ -32,7 +32,7 @@ router.get("/overview", checkAuth, checkRole("ADMIN", "admin"), async (req, res)
 });
 
 // Supprimer n'importe quelle liste de courses (admin)
-router.delete("/shopping-lists/:id", checkAuth, checkRole("ADMIN", "admin"), async (req, res) => {
+router.delete("/shopping-lists/:id", checkAuth, checkRole("admin"), async (req, res) => {
   try {
     const list = await ShoppingList.findByPk(req.params.id);
 
@@ -48,7 +48,7 @@ router.delete("/shopping-lists/:id", checkAuth, checkRole("ADMIN", "admin"), asy
 });
 
 // Supprimer un utilisateur (admin)
-router.delete("/users/:id", checkAuth, checkRole("ADMIN", "admin"), async (req, res) => {
+router.delete("/users/:id", checkAuth, checkRole("admin"), async (req, res) => {
   try {
     if (Number(req.params.id) === req.user.id) {
       return res.status(400).json({ message: "Vous ne pouvez pas supprimer votre propre compte" });

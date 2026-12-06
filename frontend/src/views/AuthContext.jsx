@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 const AuthContext = createContext(null);
 
 function decodeJwtPayload(token) {
+    if (!token) return null;
     const base64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
     return JSON.parse(atob(base64));
 }
@@ -12,12 +13,19 @@ export function AuthProvider({ children }) {
     const [user, setUser] = useState(undefined);
 
     useEffect(() => {
-        if (token) {
+        if (!token) {
             setUser(null);
             localStorage.removeItem("token");
             return;
         }
         const payload = decodeJwtPayload(token);
+        if (!payload || !payload.sub) {
+            setUser(null);
+            localStorage.removeItem("token");
+            setToken(null);
+            return;
+        }
+        
         fetch(`http://localhost:3000/api/users/${payload.sub}`, {
             headers: { authorization: `Bearer ${token}` }
         })

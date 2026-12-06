@@ -12,7 +12,7 @@ const uptime = Date.now();
 console.log(process.env);
 
 app.use(express.json())
-app.use(express.static('.'));
+// app.use(express.static('.'));
 app.use(cors());
 
 app.get("/", function (request, response) {

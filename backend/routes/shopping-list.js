@@ -35,7 +35,7 @@ router.post("/", checkAuth, async (req, res) => {
     const list = await ShoppingList.create({
       name,
       description: description || null,
-      isShared: Boolean(isShared),
+      isShared: isShared === true || isShared === "true",
       UserId: req.user.id,
     });
 
@@ -62,7 +62,9 @@ router.put("/:id", checkAuth, async (req, res) => {
     await list.update({
       name: name ?? list.name,
       description: description ?? list.description,
-      isShared: isShared !== undefined ? Boolean(isShared) : list.isShared,
+      isShared: isShared !== undefined 
+        ? (isShared === true || isShared === "true")
+        : list.isShared,
     });
 
     res.json(list);

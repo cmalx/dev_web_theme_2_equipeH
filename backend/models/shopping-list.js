@@ -25,7 +25,7 @@ ShoppingList.init(
   }
 );
 
-ShoppingList.belongsTo(User);
-User.hasMany(ShoppingList);
+ShoppingList.belongsTo(User, { onDelete: "CASCADE" });
+User.hasMany(ShoppingList, { onDelete: "CASCADE" });
 
 export default ShoppingList;

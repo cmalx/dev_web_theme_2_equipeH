@@ -33,7 +33,7 @@ ShoppingListItem.init(
   }
 );
 
-ShoppingListItem.belongsTo(ShoppingList);
-ShoppingList.hasMany(ShoppingListItem, { onDelete: "CASCADE" });
+ShoppingListItem.belongsTo(ShoppingList, { onDelete: "CASCADE" });
+ShoppingList.hasMany(ShoppingListItem);
 
 export default ShoppingListItem;
